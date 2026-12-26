@@ -1,0 +1,175 @@
+@use './tokens' as *;
+@use './mixins' as *;
+
+// =============================================================================
+// Появление hero-блока (чистый CSS, с уважением к prefers-reduced-motion)
+// =============================================================================
+
+@keyframes hero-rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 32px, 0);
+  }
+
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes hero-zoom {
+  from {
+    transform: scale(1.12);
+  }
+
+  to {
+    transform: scale(1.04);
+  }
+}
+
+@keyframes spin-slow {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes arrow-nudge {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(6px);
+  }
+}
+
+@keyframes pulse-ring {
+  0% {
+    opacity: 0.55;
+    transform: scale(1);
+  }
+
+  70%,
+  100% {
+    opacity: 0;
+    transform: scale(1.65);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+.hero-enter {
+  opacity: 0;
+  animation: hero-rise 0.95s $ease-out both;
+}
+
+.hero-enter[data-enter='1'] {
+  animation-delay: 0.08s;
+}
+
+.hero-enter[data-enter='2'] {
+  animation-delay: 0.18s;
+}
+
+.hero-enter[data-enter='3'] {
+  animation-delay: 0.3s;
+}
+
+.hero-enter[data-enter='4'] {
+  animation-delay: 0.42s;
+}
+
+.hero-enter[data-enter='5'] {
+  animation-delay: 0.56s;
+}
+
+.hero-enter[data-enter='6'] {
+  animation-delay: 0.7s;
+}
+
+// =============================================================================
+// Reveal при скролле: класс .reveal добавляет директива v-reveal (только с JS)
+// =============================================================================
+
+.reveal {
+  opacity: 0;
+  transform: translate3d(0, 30px, 0);
+  transition:
+    opacity 0.9s $ease-out,
+    transform 0.9s $ease-out;
+  will-change: opacity, transform;
+}
+
+.reveal[data-reveal-delay='1'] {
+  transition-delay: 0.09s;
+}
+
+.reveal[data-reveal-delay='2'] {
+  transition-delay: 0.18s;
+}
+
+.reveal[data-reveal-delay='3'] {
+  transition-delay: 0.27s;
+}
+
+.reveal[data-reveal-delay='4'] {
+  transition-delay: 0.36s;
+}
+
+.reveal[data-reveal-delay='5'] {
+  transition-delay: 0.45s;
+}
+
+.reveal[data-reveal-delay='6'] {
+  transition-delay: 0.54s;
+}
+
+.reveal.is-revealed {
+  opacity: 1;
+  transform: none;
+  will-change: auto;
+}
+
+// Медленное вращение печати «1 год»
+.spin-slow {
+  animation: spin-slow 38s linear infinite;
+}
+
+// =============================================================================
+// prefers-reduced-motion: отключаем движение, оставляем прозрачность
+// =============================================================================
+
+@include reduced-motion {
+  .hero-enter {
+    opacity: 1;
+    animation: none;
+  }
+
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  .spin-slow {
+    animation: none;
+  }
+
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

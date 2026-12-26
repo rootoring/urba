@@ -1,0 +1,104 @@
+@use 'sass:map';
+@use './tokens' as *;
+
+// Медиазапрос «от брейкпоинта и шире»
+@mixin up($bp) {
+  @media (min-width: map.get($breakpoints, $bp)) {
+    @content;
+  }
+}
+
+// Медиазапрос «уже брейкпоинта»
+@mixin down($bp) {
+  $value: map.get($breakpoints, $bp);
+  @if $value == 0 {
+    @content;
+  } @else {
+    @media (max-width: ($value - 0.02px)) {
+      @content;
+    }
+  }
+}
+
+@mixin container($max: $container) {
+  width: 100%;
+  max-width: $max;
+  margin-inline: auto;
+  padding-inline: $gutter;
+}
+
+@mixin section-space {
+  padding-block: $section-y;
+}
+
+// Фокус-обводка с учётом темы (на тёмных секциях переопределяется --focus-color)
+@mixin focus-ring($offset: 3px) {
+  outline: 2px solid var(--focus-color, #{$terracotta});
+  outline-offset: $offset;
+}
+
+@mixin hover {
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      @content;
+    }
+  }
+}
+
+@mixin reduced-motion {
+  @media (prefers-reduced-motion: reduce) {
+    @content;
+  }
+}
+
+@mixin visually-hidden {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip-path: inset(50%) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
+// Надзаголовок раздела
+@mixin eyebrow {
+  font-family: $font-body;
+  font-size: $fs-eyebrow;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+// Дисплейный антиквенный заголовок
+@mixin display($size: $fs-display-l) {
+  font-family: $font-display;
+  font-weight: 400;
+  font-size: $size;
+  line-height: 1.02;
+  letter-spacing: -0.005em;
+  text-wrap: balance;
+}
+
+// Тонкая линия-разделитель под надзаголовком
+@mixin gold-rule($width: 2.25rem) {
+  content: '';
+  display: inline-block;
+  width: $width;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.7;
+}
+
+// Скрытие скроллбара у горизонтальных лент
+@mixin no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}

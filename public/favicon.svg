@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="14" fill="#292820"/>
+  <circle cx="32" cy="32" r="21" fill="none" stroke="#AD9160" stroke-width="1.8"/>
+  <circle cx="32" cy="32" r="16" fill="#9B4934"/>
+  <g stroke="#F5F0E7" stroke-width="1.5" stroke-linecap="round">
+    <line x1="40" y1="32" x2="46" y2="32"/>
+    <line x1="38.93" y1="36" x2="44.12" y2="39"/>
+    <line x1="36" y1="38.93" x2="39" y2="44.12"/>
+    <line x1="32" y1="40" x2="32" y2="46"/>
+    <line x1="28" y1="38.93" x2="25" y2="44.12"/>
+    <line x1="25.07" y1="36" x2="19.88" y2="39"/>
+    <line x1="24" y1="32" x2="18" y2="32"/>
+    <line x1="25.07" y1="28" x2="19.88" y2="25"/>
+    <line x1="28" y1="25.07" x2="25" y2="19.88"/>
+    <line x1="32" y1="24" x2="32" y2="18"/>
+    <line x1="36" y1="25.07" x2="39" y2="19.88"/>
+    <line x1="38.93" y1="28" x2="44.12" y2="25"/>
+  </g>
+  <circle cx="32" cy="32" r="5" fill="#292820"/>
+  <circle cx="32" cy="32" r="2" fill="#AD9160"/>
+</svg>
