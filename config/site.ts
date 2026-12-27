@@ -9,7 +9,7 @@ export const siteConfig = {
   brandName: 'Жернова Дагестана',
   brandSubtitle: 'мельница на каменных жерновах',
   brandMark: 'ЖД',
-  siteUrl: 'https://example.com',
+  siteUrl: 'https://urba05.ru',
   contacts: {
     phoneDisplay: '+7 928 684-04-94',
     phoneHref: 'tel:+79286840494',
