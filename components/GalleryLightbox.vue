@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import type { GalleryItem } from '~/types/content';
+import { formatDuration } from '~/utils/format';
 
 const props = defineProps<{
   items: GalleryItem[];
-  /** Индекс открытого фото или null, если просмотр закрыт */
+  /** Индекс открытого медиа или null, если просмотр закрыт */
   index: number | null;
 }>();
 
@@ -51,12 +52,11 @@ function handleKeydown(event: KeyboardEvent) {
   if (event.key === 'Escape') {
     event.preventDefault();
     close();
-  } else if (event.key === 'ArrowLeft') {
+  } else if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+    // Стрелки на активном видео управляют перемоткой, а не слайдами
+    if (event.target instanceof HTMLVideoElement) return;
     event.preventDefault();
-    go(-1);
-  } else if (event.key === 'ArrowRight') {
-    event.preventDefault();
-    go(1);
+    go(event.key === 'ArrowLeft' ? -1 : 1);
   }
 }
 
@@ -85,7 +85,7 @@ onBeforeUnmount(() => {
         class="lightbox theme-dark"
         role="dialog"
         aria-modal="true"
-        aria-label="Просмотр фотографий галереи"
+        aria-label="Просмотр галереи"
         tabindex="-1"
         @click.self="close"
       >
@@ -103,7 +103,7 @@ onBeforeUnmount(() => {
           <button
             type="button"
             class="lightbox__nav lightbox__nav--prev"
-            aria-label="Предыдущее фото"
+            aria-label="Предыдущий слайд"
             @click="go(-1)"
           >
             <AppIcon name="chevron-left" />
@@ -111,7 +111,23 @@ onBeforeUnmount(() => {
 
           <figure class="lightbox__figure">
             <Transition name="lightbox-img" mode="out-in">
+              <video
+                v-if="current.type === 'video'"
+                :key="current.id"
+                :src="current.src"
+                :poster="current.poster"
+                :width="current.width"
+                :height="current.height"
+                :aria-label="current.alt"
+                class="lightbox__video"
+                controls
+                playsinline
+                preload="metadata"
+              >
+                Ваш браузер не поддерживает воспроизведение видео.
+              </video>
               <img
+                v-else
                 :key="current.id"
                 :src="current.src"
                 :width="current.width"
@@ -127,8 +143,12 @@ onBeforeUnmount(() => {
               </span>
               <span class="lightbox__text">
                 <strong class="lightbox__title">{{ current.caption }}</strong>
+                <span class="lightbox__description">{{ current.description }}</span>
                 <small class="lightbox__meta">
-                  {{ current.location }} · иллюстративное фото
+                  {{ current.location }}<template v-if="current.type === 'video'"> · видео</template>
+                  <template v-if="current.type === 'video' && current.duration">
+                    · {{ formatDuration(current.duration) }}
+                  </template>
                 </small>
               </span>
             </figcaption>
@@ -137,7 +157,7 @@ onBeforeUnmount(() => {
           <button
             type="button"
             class="lightbox__nav lightbox__nav--next"
-            aria-label="Следующее фото"
+            aria-label="Следующий слайд"
             @click="go(1)"
           >
             <AppIcon name="chevron-right" />
@@ -248,12 +268,14 @@ onBeforeUnmount(() => {
   margin: 0;
 }
 
-.lightbox__image {
+.lightbox__image,
+.lightbox__video {
   width: auto;
   max-width: 100%;
   height: auto;
   max-height: min(70vh, calc(100dvh - 12rem));
   object-fit: contain;
+  background-color: $night;
   border-radius: 4px;
   box-shadow: $shadow-lg;
 }
@@ -261,9 +283,9 @@ onBeforeUnmount(() => {
 .lightbox__caption {
   display: flex;
   gap: 0.85rem;
-  align-items: center;
+  align-items: flex-start;
   justify-content: center;
-  max-width: 44rem;
+  max-width: 48rem;
   margin-top: 1rem;
   text-align: left;
 }
@@ -271,6 +293,7 @@ onBeforeUnmount(() => {
 .lightbox__counter {
   flex: none;
   padding: 0.3rem 0.7rem;
+  margin-top: 0.1rem;
   font-size: 0.95rem;
   color: $ink;
   background-color: $sand;
@@ -280,7 +303,7 @@ onBeforeUnmount(() => {
 .lightbox__text {
   display: flex;
   flex-direction: column;
-  gap: 0.1rem;
+  gap: 0.2rem;
   min-width: 0;
   line-height: 1.35;
 }
@@ -290,6 +313,13 @@ onBeforeUnmount(() => {
   font-size: clamp(1.2rem, 1.05rem + 0.5vw, 1.5rem);
   font-weight: 400;
   color: $on-dark;
+}
+
+.lightbox__description {
+  max-width: 42rem;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: $on-dark-soft;
 }
 
 .lightbox__meta {
@@ -351,8 +381,9 @@ onBeforeUnmount(() => {
     justify-self: start;
   }
 
-  .lightbox__image {
-    max-height: min(58vh, calc(100dvh - 15rem));
+  .lightbox__image,
+  .lightbox__video {
+    max-height: min(56vh, calc(100dvh - 16rem));
   }
 }
 </style>

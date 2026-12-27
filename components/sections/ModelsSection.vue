@@ -132,7 +132,11 @@ function modelInquiry(model: MillModel): string {
   color: $ink;
   background-color: $cream;
   border-radius: $radius-md;
-  box-shadow: $shadow-md;
+  transition: .3s box-shadow;
+  
+  &:hover{
+     box-shadow: $shadow-sm;
+  }
 }
 
 .model-card--dark {

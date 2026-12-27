@@ -48,7 +48,7 @@ import { equipmentHighlights } from '~/data/equipment';
           <figure class="equipment__figure">
             <div class="equipment__frame">
               <img
-                src="/images/millstones-pair.webp"
+                src="/images/gallery/two-stones.png"
                 width="1600"
                 height="905"
                 alt="Два круглых каменных жернова с радиальными бороздами, вид сверху"
@@ -60,7 +60,7 @@ import { equipmentHighlights } from '~/data/equipment';
                 Кремнистый песчаник
               </span>
             </div>
-            <figcaption>Иллюстративное фото жерновов</figcaption>
+            <figcaption>Фото жерновов</figcaption>
           </figure>
         </div>
       </div>

@@ -30,12 +30,16 @@ npm run generate     # статическая генерация (если хо�
 npm run typecheck    # vue-tsc, строгий TypeScript
 npm run lint         # ESLint (Nuxt flat config)
 npm run images       # пересборка WebP/OG/apple-touch-icon из assets-src/images
+npm run gallery      # пересборка фото, постеров и MP4 галереи из assets-src/uploads
 ```
 
 `npm run images` нужен только при замене исходных фотографий: скрипт `scripts/prepare-images.mjs`
 обрезает и оптимизирует JPEG из `assets-src/images` в `public/images/*.webp`, собирает
-`public/images/og-cover.jpg` и `public/apple-touch-icon.png`. Зависимость `sharp` используется
-только этим скриптом, в клиентский бандл не попадает.
+`public/images/og-cover.jpg` и `public/apple-touch-icon.png`. `npm run gallery` запускает
+`scripts/prepare-gallery.mjs`: фото из `assets-src/uploads/photos` → WebP в
+`public/images/gallery`, видео из `assets-src/uploads/videos` → H.264 MP4 (540×960, faststart)
+в `public/media/gallery` + WebP-постеры. Для видео нужен `ffmpeg` в `PATH`. Зависимость `sharp`
+используется только скриптами, в клиентский бандл не попадает.
 
 ## Стек
 
@@ -48,7 +52,7 @@ npm run images       # пересборка WebP/OG/apple-touch-icon из assets
 | Иконки | собственный inline SVG-спрайт (`utils/icons.ts`), без иконочных библиотек |
 | Анимации | CSS + директивы `v-reveal` (IntersectionObserver) и `v-parallax` (rAF), без GSAP/AOS |
 | Модальные слои | собственные `MobileMenu`, `FloatingContact`, `GalleryLightbox` на `Teleport` + focus trap |
-| Изображения | WebP в `public/images` (22 шт.) + `og-cover.jpg`, `favicon.svg`, `apple-touch-icon.png` |
+| Медиа | 15 WebP в `public/images` + 8 WebP галереи, 4 MP4 в `public/media/gallery`, `og-cover.jpg`, `favicon.svg`, `apple-touch-icon.png` |
 
 Дополнительных UI-библиотек нет. `@types/node`, `sass`, `sharp`, `eslint`, `@nuxt/eslint`,
 `typescript`, `vue-tsc` — dev-зависимости.
@@ -74,7 +78,7 @@ components/
   SiteHeader.vue            # фиксированная шапка, фон после скролла, десктоп-навигация ≥1280
   MobileMenu.vue            # полноэкранное меню <1280: focus trap, Esc, блокировка скролла
   FloatingContact.vue       # плавающая кнопка «Связаться»: WhatsApp и телефон (Instagram закомментирован)
-  GalleryLightbox.vue       # лайтбокс галереи: Teleport, focus trap, Esc, ←/→, счётчик
+  GalleryLightbox.vue       # лайтбокс галереи: фото и видео, описание, Teleport, focus trap, Esc, ←/→, счётчик
   sections/                 # 12 секций лендинга (по порядку):
     HeroSection.vue           Hero с фоновым фото, параллаксом, фактами и печатью
     HeritageSection.vue       История и традиции
@@ -85,7 +89,7 @@ components/
     AdvantagesSection.vue     6 преимуществ (асимметричная сетка)
     AudienceSection.vue       3 сценария «Кому подойдёт»
     SpecsSection.vue          Характеристики выбранной модели: схема жерновов и параметры; выбор — из карточек моделей, без переключателя
-    GallerySection.vue        Галерея 7 фото + лайтбокс
+    GallerySection.vue        Галерея «От заготовки до готовой мельницы»: 4 фото + 4 видео, лайтбокс
     FaqSection.vue            FAQ-аккордеон на 8 вопросов
     ContactSection.vue        Финальный CTA: шаги обращения (включая доставку за пределы России), панель WhatsApp и телефон
 data/
@@ -109,13 +113,18 @@ assets/styles/
   main.scss                 # точка входа
 utils/
   icons.ts                  # SVG-спрайт иконок (кнопки, UI, смысловые, WhatsApp/Instagram/телефон)
+  format.ts                 # formatDuration() — длительность видео вида «1:15»
   whatsapp.ts               # whatsAppLink(message?) — ссылка на чат с предзаполненным текстом
 public/
-  images/                   # 22 WebP + og-cover.jpg
+  images/                   # 15 WebP иллюстраций + og-cover.jpg
+  images/gallery/           # 4 WebP-фото и 4 WebP-постера видео (собственные материалы)
+  media/gallery/            # 4 MP4-видео галереи
   fonts/                    # 4 woff2 (Oranienbaum, Golos Text — кириллица и латиница)
   favicon.svg, apple-touch-icon.png, robots.txt
-assets-src/images/          # исходные JPEG (22) для scripts/prepare-images.mjs
-scripts/prepare-images.mjs  # оптимизация изображений
+assets-src/images/          # исходные JPEG (15) для scripts/prepare-images.mjs
+assets-src/uploads/         # собственные исходники галереи: photos/ (JPEG) и videos/ (MP4)
+scripts/prepare-images.mjs  # оптимизация иллюстраций
+scripts/prepare-gallery.mjs # оптимизация фото/видео галереи (ffmpeg + sharp)
 ```
 
 ## Контент и подтверждённые факты
@@ -180,25 +189,32 @@ scripts/prepare-images.mjs  # оптимизация изображений
 футере, на странице ошибки и в мета-тегах. Для замены логотипа достаточно заменить разметку
 `SiteLogo.vue` (сейчас это SVG-знак жернова + текст из конфига).
 
-### 2. Фотографии
+### 2. Фотографии и медиа
 
-Все 22 изображения — **иллюстративные** снимки из Wikimedia Commons и Flickr (CC BY, CC BY-SA,
-CC0, общественное достояние), не фотографии поставляемого оборудования. Атрибуция собрана
-в `data/credits.ts`, выводится на странице `/credits` (ссылка в футере) и продублирована
-в подписях секций.
+15 иллюстративных изображений — снимки из Wikimedia Commons и Flickr (CC BY, CC BY-SA,
+CC0, общественное достояние), они не являются фотографиями поставляемого оборудования.
+Атрибуция собрана в `data/credits.ts`, выводится на странице `/credits` (ссылка в футере)
+и продублирована в подписях секций.
 
-Чтобы заменить фото на реальные:
+Раздел «Галерея» (`#gallery`) использует **только собственные материалы производства**:
+4 фото и 4 видео из `assets-src/uploads/{photos,videos}`. Исходники и оптимизированные
+файлы (WebP, постеры, MP4) в `public/images/gallery` и `public/media/gallery`; подписи,
+описания, alt и раскладка — в `data/gallery.ts`.
 
-1. положите исходники в `assets-src/images/` под теми же именами (или поправьте карту в `scripts/prepare-images.mjs`);
-2. выполните `npm run images` — пересоберутся WebP, `og-cover.jpg`, `apple-touch-icon.png`;
+Чтобы заменить иллюстрации или медиа галереи:
+
+1. для иллюстраций положите исходники в `assets-src/images/` под теми же именами (или
+   поправьте карту в `scripts/prepare-images.mjs`) и выполните `npm run images`;
+2. для галереи положите новые фото/видео в `assets-src/uploads/` (карта соответствий —
+   в `scripts/prepare-gallery.mjs`) и выполните `npm run gallery` (нужен `ffmpeg`);
 3. обновите подписи/alt в `data/products.ts`, `data/gallery.ts`, `data/audiences.ts`,
    `data/credits.ts`, а также тексты «иллюстративное фото» в секциях;
-4. `og-cover.jpg` сейчас генерируется из `hero-sulak` с плашкой «Гарантия 1 год · Кремнистый песчаник» —
+4. `og-cover.jpg` генерируется из `hero-sulak` с плашкой «Гарантия 1 год · Кремнистый песчаник» —
    при желании замените макет в `scripts/prepare-images.mjs`.
 
-Лицензии CC BY / CC BY-SA требуют сохранения атрибуции: при замене снимков удалите их записи
-из `data/credits.ts` и с `/credits`. Для коммерческого лендинга лучше использовать собственные
-фото оборудования — они же повысят доверие и конверсию.
+Лицензии CC BY / CC BY-SA требуют сохранения атрибуции: при замене иллюстраций удалите их
+записи из `data/credits.ts` и с `/credits`. Для коммерческого лендинга лучше заменить
+иллюстрации собственными фото оборудования — они же повысят доверие и конверсию.
 
 ### 3. Тексты и служебные страницы
 
@@ -269,8 +285,7 @@ CSS-переменные (`--color-*`, `--focus-color`, `--header-h`) задан
   неподвижны (анимация вращения убрана).
 - **FAQ**: кнопки с `aria-expanded`, `aria-controls`, панели с `role="region"` и `inert`
   в закрытом состоянии, плавное раскрытие через `grid-template-rows`.
-- **Лайтбокс**: `role="dialog"`, `aria-modal`, focus trap, Esc, стрелки ←/→, счётчик,
-  клик по фону закрывает, фокус возвращается на фото.
+- **Лайтбокс**: `role="dialog"`, `aria-modal`, focus trap, Esc, стрелки ←/→ (на активном видео — перемотка), счётчик, описание под заголовком, воспроизведение видео с постером и нативными контролами, клик по фону закрывает, фокус возвращается на карточку.
 - **Skip-link** «Перейти к содержанию» — первый элемент в `app.vue`, ведёт на `#main-content`.
 - **Семантика и SEO**: один `<h1>` на странице, секции с `aria-labelledby`, alt у информативных
   изображений и пустой alt у декоративных, уникальные title/description, Open Graph/Twitter,
@@ -283,7 +298,7 @@ CSS-переменные (`--color-*`, `--focus-color`, `--header-h`) задан
 
 ## Изображения и атрибуция
 
-22 WebP-файла в `public/images` (ширины 800–2200 px, генерируются из JPEG в `assets-src/images`):
+15 WebP-файлов в `public/images` (ширины 800–2200 px, генерируются из JPEG в `assets-src/images`):
 
 | Назначение | Файлы |
 | --- | --- |
@@ -293,12 +308,12 @@ CSS-переменные (`--color-*`, `--focus-color`, `--header-h`) задан
 | Продукты | `product-flax`, `product-pumpkin`, `urbech-bowl`, `product-sesame`, `product-almond`, `product-peanut` |
 | Кому подойдёт | `audience-home`, `audience-business`, `dusk-khuchada` |
 | Финальный CTA | `cta-khuchada` |
-| Галерея (7) | `millstones-rough`, `quern-stone`, `stone-mill-japan`, `millstone-kushikino`, `old-grinding-stone`, `millstone-ilan-say`, `millstone-detail` |
+| Галерея (собственные) | `images/gallery/*` — 4 WebP-фото + 4 WebP-постера видео, `media/gallery/*.mp4` — 4 видео |
 | Соцсети / иконки | `og-cover.jpg`, `public/favicon.svg`, `public/apple-touch-icon.png` |
 
-Полные авторы, лицензии и ссылки на оригиналы — в `data/credits.ts` и на странице `/credits`.
-Все фото — иллюстративные; перед коммерческим запуском рекомендуется заменить их на реальные
-съёмки оборудования. Шрифты `Oranienbaum` и `Golos Text` распространяются по SIL OFL 1.1.
+Полные авторы, лицензии и ссылки на оригиналы иллюстраций — в `data/credits.ts` и на странице
+`/credits`. Иллюстративные фото рекомендуется заменить на реальные съёмки оборудования; медиа
+галереи уже собственные. Шрифты `Oranienbaum` и `Golos Text` распространяются по SIL OFL 1.1.
 
 ## Проверки
 

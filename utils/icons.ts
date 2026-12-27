@@ -29,6 +29,7 @@ export const iconSprite = [
   stroke('check', '<path d="m5 12.5 4.5 4.5L19 7.5"/>'),
   stroke('copy', '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/>'),
   stroke('zoom', '<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2M11 8.5v5M8.5 11h5"/>'),
+  filled('play', '<path d="M8.5 5.4v13.2L19 12 8.5 5.4Z"/>'),
   stroke('mail', '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 7 8.5 6 8.5-6"/>'),
   stroke(
     'chat',

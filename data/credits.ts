@@ -3,8 +3,9 @@ import type { CreditItem } from '~/types/content';
 const CC = 'https://creativecommons.org/licenses/';
 
 /**
- * Атрибуция всех иллюстративных фотографий (Wikimedia Commons и Flickr).
- * Изображения обрезаны и переведены в WebP для сайта — это отмечено на странице /credits.
+ * Атрибуция иллюстративных фотографий (Wikimedia Commons и Flickr).
+ * Медиа раздела «Галерея» — собственные материалы производства, поэтому
+ * в этот список не входят. Изображения обрезаны и переведены в WebP для сайта.
  */
 export const credits: CreditItem[] = [
   {
@@ -144,67 +145,6 @@ export const credits: CreditItem[] = [
     licenseUrl: `${CC}by-sa/4.0/`,
     sourceUrl:
       'https://commons.wikimedia.org/wiki/File:Landscape_near_Khuchada,_Dagestan_5.jpg',
-    source: 'Wikimedia Commons',
-  },
-  {
-    asset: 'millstones-rough.webp',
-    title: 'Millstones 2',
-    author: '사랑 (Wikimedia Commons)',
-    license: 'Общественное достояние',
-    sourceUrl: 'https://commons.wikimedia.org/wiki/File:Millstones_2.jpg',
-    source: 'Wikimedia Commons',
-  },
-  {
-    asset: 'quern-stone.webp',
-    title: 'Quern Stone',
-    author: 'A.-K. D.',
-    license: 'CC BY-SA 4.0',
-    licenseUrl: `${CC}by-sa/4.0/`,
-    sourceUrl: 'https://commons.wikimedia.org/wiki/File:Quern_Stone.png',
-    source: 'Wikimedia Commons',
-  },
-  {
-    asset: 'stone-mill-japan.webp',
-    title: 'Stone mill in Japan 2023-09-10',
-    author: 'Asanagi',
-    license: 'CC0 1.0',
-    licenseUrl: `${CC}zero/1.0/`,
-    sourceUrl: 'https://commons.wikimedia.org/wiki/File:Stone_mill_in_Japan_2023-09-10.jpg',
-    source: 'Wikimedia Commons',
-  },
-  {
-    asset: 'millstone-kushikino.webp',
-    title: 'Millstone of Kushikino Mine',
-    author: 'Ray_go',
-    license: 'CC BY-SA 3.0',
-    licenseUrl: `${CC}by-sa/3.0/`,
-    sourceUrl: 'https://commons.wikimedia.org/wiki/File:Millstone_of_Kushikino_Mine.jpg',
-    source: 'Wikimedia Commons',
-  },
-  {
-    asset: 'old-grinding-stone.webp',
-    title: 'An old grinding stone',
-    author: 'T Cells',
-    license: 'CC BY-SA 4.0',
-    licenseUrl: `${CC}by-sa/4.0/`,
-    sourceUrl: 'https://commons.wikimedia.org/wiki/File:An_old_grinding_stone.jpg',
-    source: 'Wikimedia Commons',
-  },
-  {
-    asset: 'millstone-ilan-say.webp',
-    title: 'Millstones in Ilan-Say',
-    author: 'Carpodacus',
-    license: 'CC BY-SA 4.0',
-    licenseUrl: `${CC}by-sa/4.0/`,
-    sourceUrl: 'https://commons.wikimedia.org/wiki/File:Millstones_in_Ilan-Say.jpg',
-    source: 'Wikimedia Commons',
-  },
-  {
-    asset: 'millstone-detail.webp',
-    title: 'Millstone 1',
-    author: '사랑 (Wikimedia Commons)',
-    license: 'Общественное достояние',
-    sourceUrl: 'https://commons.wikimedia.org/wiki/File:Millstone_1.jpg',
     source: 'Wikimedia Commons',
   },
 ];

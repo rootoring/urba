@@ -80,12 +80,22 @@ export interface FaqItem {
 
 export interface GalleryItem {
   id: string;
+  /** Тип медиа: фото показывается как есть, видео — с постером и плеером в лайтбоксе */
+  type: 'image' | 'video';
+  /** Фото (WebP) или видеофайл (MP4) */
   src: string;
+  /** Кадр-обложка для видео (WebP) */
+  poster?: string;
   width: number;
   height: number;
   alt: string;
   caption: string;
+  /** Короткая метка на карточке: этап производства или место */
   location: string;
+  /** Описание для лайтбокса */
+  description: string;
+  /** Длительность видео в секундах */
+  duration?: number;
   area: 'a' | 'b' | 'c' | 'd' | 'e' | 'f' | 'g' | 'h';
 }
 
@@ -114,6 +124,7 @@ export type IconName =
   | 'check'
   | 'copy'
   | 'zoom'
+  | 'play'
   | 'mail'
   | 'whatsapp'
   | 'instagram'

@@ -11,7 +11,8 @@
     "typecheck": "nuxt typecheck",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
-    "images": "node scripts/prepare-images.mjs"
+    "images": "node scripts/prepare-images.mjs",
+    "gallery": "node scripts/prepare-gallery.mjs"
   },
   "dependencies": {
     "nuxt": "^3.21.11",

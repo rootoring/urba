@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue';
 import { galleryItems } from '~/data/gallery';
+import { formatDuration } from '~/utils/format';
 
 const activeIndex = ref<number | null>(null);
 
@@ -27,12 +28,12 @@ function close() {
           eyebrow="Галерея"
           title-id="gallery-title"
           tone="light"
-          title="Камень крупным планом"
-          lead="Жернова, мельницы и фактура природного камня — подборка атмосферных снимков."
+          title="От заготовки до готовой мельницы"
+          lead="Как рождается мельница на каменных жерновах: заготовки, обработка камня, готовые мельницы и их установка у заказчиков."
         />
         <p v-reveal="1" class="gallery__hint">
           <AppIcon name="zoom" />
-          <span>Нажмите на фото, чтобы открыть его в полном размере</span>
+          <span>Нажмите на фото или видео, чтобы открыть его в полном размере</span>
         </p>
       </div>
 
@@ -47,24 +48,35 @@ function close() {
           <button
             type="button"
             class="gallery__item"
-            :aria-label="`Открыть фото: ${item.caption}`"
+            :class="{ 'gallery__item--video': item.type === 'video' }"
+            :aria-label="
+              item.type === 'video'
+                ? `Открыть видео: ${item.caption}`
+                : `Открыть фото: ${item.caption}`
+            "
             @click="open(i)"
           >
             <img
-              :src="item.src"
+              :src="item.type === 'video' ? item.poster : item.src"
               :width="item.width"
               :height="item.height"
               :alt="item.alt"
               loading="lazy"
               decoding="async"
             >
+            <span v-if="item.type === 'video'" class="gallery__badge" aria-hidden="true">
+              <AppIcon name="play" />
+              <span v-if="item.duration">{{ formatDuration(item.duration) }}</span>
+            </span>
             <span class="gallery__overlay" aria-hidden="true">
               <span class="gallery__zoom">
-                <AppIcon name="zoom" />
+                <AppIcon :name="item.type === 'video' ? 'play' : 'zoom'" />
               </span>
               <span class="gallery__caption">
                 <strong class="gallery__caption-title">{{ item.caption }}</strong>
-                <small class="gallery__caption-meta">{{ item.location }}</small>
+                <small class="gallery__caption-meta">
+                  {{ item.location }}<template v-if="item.type === 'video'"> · видео</template>
+                </small>
               </span>
             </span>
           </button>
@@ -72,9 +84,8 @@ function close() {
       </ul>
 
       <p v-reveal class="gallery__note">
-        Все фотографии в галерее — иллюстративные, из открытых источников (Wikimedia Commons
-        и Flickr), и не являются снимками поставляемого оборудования. Атрибуция —
-        <NuxtLink to="/credits" class="gallery__link">на отдельной странице</NuxtLink>.
+        В галерее — собственные фотографии и видео производства: заготовки жерновов, обработка
+        камня, готовые мельницы и их установка. Видео открываются в лайтбоксе со звуком.
       </p>
     </div>
 
@@ -127,9 +138,9 @@ function close() {
   grid-template-rows: repeat(4, clamp(8.5rem, 13vw, 13.25rem));
   grid-template-areas:
     'a a b c'
-    'a a b d'
+    'a a b c'
     'e f f d'
-    'e g g g';
+    'e g h d';
   gap: clamp(0.6rem, 1.3vw, 1.1rem);
   margin-top: clamp(2rem, 4vw, 3rem);
 }
@@ -165,6 +176,10 @@ function close() {
   &--g {
     grid-area: g;
   }
+
+  &--h {
+    grid-area: h;
+  }
 }
 
 .gallery__item {
@@ -189,8 +204,47 @@ function close() {
   }
 }
 
-.gallery__cell--d .gallery__item img {
-  object-position: center 60%;
+.gallery__cell--a .gallery__item img {
+  object-position: center 55%;
+}
+
+.gallery__cell--c .gallery__item img {
+  object-position: center 55%;
+}
+
+.gallery__cell--e .gallery__item img {
+  object-position: center 42%;
+}
+
+.gallery__cell--f .gallery__item img {
+  object-position: center 46%;
+}
+
+.gallery__badge {
+  position: absolute;
+  top: clamp(0.6rem, 1.2vw, 0.9rem);
+  left: clamp(0.6rem, 1.2vw, 0.9rem);
+  z-index: 1;
+  display: inline-flex;
+  gap: 0.35rem;
+  align-items: center;
+  padding: 0.35rem 0.6rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  color: $on-dark;
+  pointer-events: none;
+  background-color: rgba($night, 0.68);
+  border: 1px solid rgba($cream, 0.24);
+  border-radius: $radius-pill;
+  backdrop-filter: blur(6px);
+
+  :deep(.icon) {
+    width: 0.75rem;
+    height: 0.75rem;
+    color: $gold-soft;
+  }
 }
 
 .gallery__overlay {
@@ -281,32 +335,21 @@ function close() {
   color: $on-dark-mute;
 }
 
-.gallery__link {
-  display: inline-block;
-  padding-block: 0.75rem;
-  margin-block: -0.75rem;
-  color: $gold-soft;
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
-  transition: color $dur-fast $ease-out;
-
-  @media (hover: hover) and (pointer: fine) {
-    &:hover {
-      color: $on-dark;
-    }
-  }
-}
-
 @include down('lg') {
   .gallery__grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-template-rows: repeat(5, clamp(8rem, 20vw, 12rem));
+    grid-template-rows: repeat(10, clamp(7rem, 23vw, 12.5rem));
     grid-template-areas:
       'a a'
+      'a a'
+      'b c'
       'b c'
       'd e'
+      'd e'
       'f f'
-      'g g';
+      'f f'
+      'g h'
+      'g h';
   }
 }
 
@@ -322,6 +365,13 @@ function close() {
 
   .gallery__cell--a {
     aspect-ratio: 4 / 3.4;
+  }
+
+  .gallery__cell--b,
+  .gallery__cell--c,
+  .gallery__cell--d,
+  .gallery__cell--e {
+    aspect-ratio: 4 / 4.8;
   }
 }
 </style>

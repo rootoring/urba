@@ -113,7 +113,7 @@ export const specRows: SpecDefinition[] = [
   {
     id: 'delivery-world',
     label: 'Доставка за пределы России',
-    value: 'Транспортными компаниями, например в Азербайджан',
+    value: 'Транспортными компаниями (Уточните у специалиста)',
     confirmed: true,
   },
   {
